@@ -1,0 +1,6 @@
+{
+ "number": "-4.0 points",
+ "sentence": "Between 4 and 9 pm I win 49.8% of games when it's dark in Aberdeen and 53.8% when it's light.",
+ "caveat": "The 95% intervals overlap, so this gap could be chance.",
+ "n": "534 dark and 424 daylight games"
+}

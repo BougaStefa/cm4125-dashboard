@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="darkreader-lock">
+<meta name="description" content="Does Aberdeen's daylight change how I play chess? Number stories from {{GAMES}} of my rapid games.">
+<title>Checkmate After Dark</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+  <span class="brand"><span class="glyph" aria-hidden="true">&#9822;&#xFE0E;</span><span class="name">Checkmate After Dark</span></span>
+  {{NAV}}
+</div></nav>
+
+<main>
+<header class="hero"><div class="wrap">
+  <p class="kicker">Aberdeen, 57&deg;N &middot; {{GAMES}} rapid games &middot; {{PERIOD}}</p>
+  <h1>Do I play worse after dark?</h1>
+  <p class="spoiler">spoiler: maybe a little. Or it's chance.</p>
+  <p class="intro">Aberdeen swings from about 18 hours of daylight in June to 7 in December. I play most of my online chess in the evening, so I checked {{GAMES}} of my own rapid games against the local sunset, the weather, losing streaks and where my opponents were.</p>
+
+  <figure class="sky" role="img" aria-label="Daylight in Aberdeen. On 21 June the sun is up from 04:12 to 22:07. On 21 December it is up from 08:46 to 15:26. So the hours from 4 to 9 pm are all light in June and all dark in December.">
+    <h2>Same hours, different light</h2>
+    <div class="sky-plot" aria-hidden="true">
+      <div class="sky-row"><span class="when">21 June<small>17 h 55 m</small></span>
+        <div class="bar" title="21 June: sunrise 04:12, sunset 22:07"><span class="seg d" style="width:17.5%"></span><span class="seg l" style="width:74.65%"></span><span class="seg d" style="width:7.85%"></span></div></div>
+      <div class="sky-row"><span class="when">21 Dec<small>6 h 40 m</small></span>
+        <div class="bar" title="21 December: sunrise 08:46, sunset 15:26"><span class="seg d" style="width:36.53%"></span><span class="seg l" style="width:27.78%"></span><span class="seg d" style="width:35.69%"></span></div></div>
+      <div class="ticks"><span style="left:0">00:00</span><span style="left:25%">06:00</span><span style="left:50%">12:00</span><span style="left:75%">18:00</span><span style="left:100%">24:00</span></div>
+      <div class="window"></div>
+    </div>
+    <p class="note">&uarr; the dashed box is 4 to 9 pm, the hours in the headline below. All light in June, all dark in December.</p>
+  </figure>
+
+  <div class="result">
+    <div class="clock" role="group" aria-label="Win rate between 4 and 9 pm: {{C_DARK}} in the dark, {{C_LIGHT}} in daylight">
+      <div class="face dark"><div class="lab"><span class="glyph" aria-hidden="true">&#9790;</span> Dark</div><div class="pct">{{C_DARK}}</div><div class="n">won, of {{C_DARK_N}} games</div></div>
+      <div class="face light"><div class="lab"><span class="glyph" aria-hidden="true">&#9728;&#xFE0E;</span> Light</div><div class="pct">{{C_LIGHT}}</div><div class="n">won, of {{C_LIGHT_N}} games</div></div>
+    </div>
+    <div class="verdict" role="group" aria-label="Headline result">
+      <p class="number">{{H_NUMBER}}</p>
+      <p class="sentence">{{H_SENTENCE}}</p>
+      <p class="caveat">{{H_CAVEAT}} ({{H_N}}.)</p>
+    </div>
+  </div>
+
+  <ul class="facts">
+    <li><b>{{GAMES}}</b>rapid games (10 minutes each)</li>
+    <li><b>{{PERIOD}}</b>two chess.com accounts</li>
+    <li><b>{{COUNTRIES}}</b>countries on the map</li>
+    <li><b>4</b>data sources</li>
+  </ul>
+  <div class="legend-key" aria-label="Colour key"><span class="k-dark">Blue: dark</span><span class="k-light">Vermillion: daylight</span><span class="k-none">Grey or white: no light meaning</span></div>
+</div></header>
+
+{{SECTIONS}}
+</main>
+
+<footer><div class="wrap">
+  <h2><span class="glyph" aria-hidden="true">&#9819;</span>Post-game analysis</h2>
+  <p>Most charts have a dropdown to switch between all games, rated games only, or one account. The rating timeline already shows both accounts. Win rates are pooled (games won out of games played) and every line around a dot is a 95% interval. Overlapping lines mean the gap could be chance. Hover or tap any mark for the numbers in words.</p>
+  <p>Made for a laptop or desktop. It also opens on a phone, where five wide charts (stories 2, 4, 5, 6 and 9) scroll sideways.</p>
+  <ul>
+    <li><b>My games:</b> exported from the chess.com public API for my two accounts, rapid (10 minute) games only. Opponents are pseudonymised.</li>
+    <li><b>Engine accuracy:</b> every move scored with Stockfish and the lichess accuracy formula.</li>
+    <li><b>Weather and daylight:</b> Open-Meteo historical weather API, for Aberdeen and each opponent country's capital.</li>
+    <li><b>Opening names:</b> lichess chess-openings tables on GitHub.</li>
+    <li><b>Opponent countries:</b> chess.com player profiles, with capital coordinates from a WikiData SPARQL query.</li>
+  </ul>
+  <p>The sunrise and sunset strip at the top was worked out for Aberdeen (57.15&deg;N, 2.09&deg;W) with the astral Python library, in UK clock time.</p>
+  <p>Data frozen on {{FROZEN}}. Page built {{BUILT}}. CM4125 Data Visualisation coursework, Robert Gordon University.</p>
+  <p class="gg">Thanks for playing. Good game!</p>
+</div></footer>
+
+<script src="plotly-2.35.2.min.js"></script>
+<script>
+const FIGS = {{FIGS}};
+const CONFIG = { responsive: true, displaylogo: false, scrollZoom: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines"] };
+const FONT = "Atkinson Hyperlegible, Arial, sans-serif";  // same face as the page text
+
+function fit(layout, narrow) {
+  const l = JSON.parse(JSON.stringify(layout));
+  l.autosize = true;
+  delete l.width;
+  l.font = Object.assign({}, l.font, { family: FONT });
+  if (l.hoverlabel) l.hoverlabel.font = Object.assign({}, l.hoverlabel.font, { family: FONT });
+  if (narrow) {
+    l.margin = Object.assign({}, l.margin, { l: Math.min(l.margin && l.margin.l || 80, 92), r: 12 });
+    l.font.size = 12;
+    // subplot titles and labels carry their own sizes, so shrink them too
+    (l.annotations || []).forEach(a => { if (a.font && a.font.size > 12) a.font = Object.assign({}, a.font, { size: 12 }); });
+  }
+  return l;
+}
+
+// Zoom only where it helps: along the dates on the rating timeline, and pan on the map (desktop only,
+// so a swipe on a phone scrolls the page). Every other chart is fixed: hover, dropdowns and PNG download.
+const ZOOM_X = new Set(["story3_rating_daylight"]);
+const MAP = "story8_opponent_map";
+const ZOOM_BUTTONS = ["zoom2d", "pan2d", "zoomIn2d", "zoomOut2d", "resetScale2d"];
+
+function interaction(id, layout, phone) {
+  const axes = Object.keys(layout).filter(k => /^[xy]axis\d*$/.test(k));
+  const fix = keys => keys.forEach(k => { layout[k] = Object.assign({}, layout[k], { fixedrange: true }); });
+  const remove = extra => Object.assign({}, CONFIG, { modeBarButtonsToRemove: CONFIG.modeBarButtonsToRemove.concat(extra) });
+  if (id === MAP) {
+    layout.dragmode = phone ? false : "pan";
+    return CONFIG;
+  }
+  if (ZOOM_X.has(id)) {
+    fix(axes.filter(k => k[0] === "y"));
+    layout.dragmode = phone ? false : "zoom";
+    return remove(["pan2d"]);
+  }
+  fix(axes);
+  layout.dragmode = false;
+  return remove(ZOOM_BUTTONS);
+}
+
+function draw() {
+  const phone = window.innerWidth < 640;
+  for (const [id, fig] of Object.entries(FIGS)) {
+    const wide = document.getElementById(id).closest(".card").classList.contains("wide");
+    const layout = fit(fig.layout, phone && !wide);  // wide charts keep their layout and scroll instead
+    // narrow charts have no room for side labels, so they go back above or below the dot
+    const data = phone && !wide
+      ? fig.data.map(tr => typeof tr.textposition === "string"
+          ? Object.assign({}, tr, { textposition: tr.textposition.replace(/ (left|right)$/, " center") }) : tr)
+      : fig.data;
+    Plotly.react(id, data, layout, interaction(id, layout, phone));
+  }
+}
+
+let lastNarrow = window.innerWidth < 640;
+window.addEventListener("resize", () => {
+  const narrow = window.innerWidth < 640;
+  if (narrow !== lastNarrow) { lastNarrow = narrow; draw(); }
+});
+// wait for the web font so Plotly measures labels with the right widths
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+</script>
+</body>
+</html>
